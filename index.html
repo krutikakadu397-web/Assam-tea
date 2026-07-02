@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASSAM TEA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #030303;
+        --panel: #0b0b0b;
+        --text: #f7efe3;
+        --muted: rgba(247, 239, 227, 0.7);
+        --accent: #f59e0b;
+        --accent-soft: rgba(245, 158, 11, 0.2);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        z-index: 400;
+      }
+
+      .loading-content {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .loading-brand {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 48px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .loading-bar {
+        width: 200px;
+        height: 2px;
+        background: var(--accent-soft);
+        overflow: hidden;
+      }
+
+      .loading-bar span {
+        display: block;
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+      }
+
+      .loading-caption {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.45);
+      }
+
+      .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 200;
+        pointer-events: none;
+      }
+
+      .site-header .brand {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 15px;
+        color: var(--accent);
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+      }
+
+      .site-header .shop-link {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.6);
+      }
+
+      .progress-line {
+        position: fixed;
+        right: 18px;
+        top: 0;
+        height: 100vh;
+        width: 2px;
+        background: rgba(245, 158, 11, 0.15);
+        z-index: 100;
+      }
+
+      .progress-line span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform-origin: top center;
+        background: rgba(245, 158, 11, 0.8);
+        transform: scaleY(0);
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero {
+        height: 800vh;
+        position: relative;
+      }
+
+      .hero-stage {
+        position: sticky;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      #hero-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(3,3,3,0.1) 0%, rgba(3,3,3,0.7) 100%);
+        display: flex;
+        align-items: flex-end;
+        padding: 72px 24px 56px;
+      }
+
+      .hero-copy {
+        max-width: 680px;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.7);
+      }
+
+      .hero-copy h1 {
+        margin: 0 0 14px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.4rem, 5.6vw, 4.2rem);
+        line-height: 0.95;
+        color: var(--text);
+      }
+
+      .hero-copy p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: var(--muted);
+        max-width: 580px;
+      }
+
+      .collection-section {
+        padding: 96px 24px 120px;
+        background: linear-gradient(180deg, #030303 0%, #000000 100%);
+      }
+
+      .collection-shell {
+        max-width: 1220px;
+        margin: 0 auto;
+      }
+
+      .collection-heading {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+
+      .collection-heading .eyebrow {
+        margin-bottom: 12px;
+      }
+
+      .collection-title {
+        margin: 0;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .collection-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .product-card {
+        position: relative;
+        padding: 32px 28px 24px;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.035);
+        backdrop-filter: blur(10px);
+        transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+      }
+
+      .product-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(245, 158, 11, 0.35);
+        background: rgba(255,255,255,0.05);
+      }
+
+      .product-media {
+        position: relative;
+        margin: -32px -28px 24px;
+        overflow: hidden;
+        height: 220px;
+        background: #111;
+      }
+
+      .product-media::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(3,3,3,0) 0%, rgba(3,3,3,0.15) 45%, rgba(3,3,3,0.92) 100%);
+        pointer-events: none;
+      }
+
+      .product-media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .product-badge {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        padding: 7px 10px;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        color: var(--accent);
+        font-size: 9px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+
+      .product-card h3 {
+        margin: 8px 0 8px;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2rem;
+        color: var(--accent);
+      }
+
+      .product-card.night h3 {
+        color: #e7e2db;
+      }
+
+      .product-subtitle {
+        margin: 0 0 16px;
+        color: rgba(255,255,255,0.72);
+        font-size: 0.76rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .product-ingredients {
+        margin: 0 0 18px;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+
+      .product-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 22px;
+      }
+
+      .product-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        color: var(--accent);
+        font-size: 0.74rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .product-button:hover {
+        background: rgba(245, 158, 11, 0.12);
+        color: #ffd487;
+      }
+
+      .product-footer {
+        margin-top: 24px;
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      #source-video {
+        display: none;
+      }
+
+      @media (max-width: 700px) {
+        .loading-brand { font-size: 34px; }
+        .hero-overlay { padding: 64px 20px 36px; }
+        .story { padding: 72px 20px 96px; }
+        .story-card { padding: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading-screen">
+      <div class="loading-content">
+        <div class="loading-brand">ASSAM TEA</div>
+        <div class="loading-bar"><span id="loading-bar-fill"></span></div>
+        <div class="loading-caption">Preparing your ritual...</div>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="brand">ASSAM TEA</div>
+      <a class="shop-link" href="#story">SHOP</a>
+    </header>
+
+    <div class="progress-line"><span id="progress-fill"></span></div>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-stage">
+          <canvas id="hero-canvas"></canvas>
+          <div class="hero-overlay">
+            <div class="hero-copy">
+              <p class="eyebrow">Estate reserve</p>
+              <h1>Crafted for the hush between evening and moonrise.</h1>
+              <p>
+                A velvet ritual of mist, smoke, and slow sips, sourced from high-grown leaves and composed for those who lean into stillness.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="collection-section" id="story">
+        <div class="collection-shell">
+          <div class="collection-heading">
+            <p class="eyebrow">Curated ritual</p>
+            <h2 class="collection-title">Choose your ritual.</h2>
+          </div>
+          <div class="collection-grid">
+            <article class="product-card">
+              <div class="product-media">
+                <img src="/public/dawn-product.png" alt="Dawn tea blend" />
+              </div>
+              <h3>DAWN</h3>
+              <p class="product-subtitle">MORNING CLARITY BLEND</p>
+              <p class="product-ingredients">Tulsi. Rose. Cardamom. Green tea.</p>
+              <div class="product-price">₹ 890</div>
+              <a class="product-button" href="#">ADD TO RITUAL</a>
+              <div class="product-footer">15 BAGS · ORGANIC · ASSAM ORIGIN</div>
+            </article>
+            <article class="product-card">
+              <div class="product-media">
+                <img src="/public/dusk-product.png" alt="Dusk tea blend" />
+              </div>
+              <div class="product-badge">BESTSELLER</div>
+              <h3>DUSK</h3>
+              <p class="product-subtitle">EVENING UNWIND BLEND</p>
+              <p class="product-ingredients">Chamomile. Rose. Cardamom. Black tea.</p>
+              <div class="product-price">₹ 950</div>
+              <a class="product-button" href="#">ADD TO RITUAL</a>
+              <div class="product-footer">15 BAGS · ORGANIC · ASSAM ORIGIN</div>
+            </article>
+            <article class="product-card night">
+              <div class="product-media">
+                <img src="/public/night-product.png" alt="Night tea blend" />
+              </div>
+              <h3>NIGHT</h3>
+              <p class="product-subtitle">DEEP REST BLEND</p>
+              <p class="product-ingredients">Ashwagandha. Rose. Lavender. White tea.</p>
+              <div class="product-price">₹ 1,050</div>
+              <a class="product-button" href="#">ADD TO RITUAL</a>
+              <div class="product-footer">15 BAGS · ORGANIC · ASSAM ORIGIN</div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <video id="source-video" playsinline preload="auto"></video>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script>
+      const videoEl = document.getElementById('source-video');
+      const canvas = document.getElementById('hero-canvas');
+      const ctx = canvas.getContext('2d');
+      const loadingScreen = document.getElementById('loading-screen');
+      const loadingBarFill = document.getElementById('loading-bar-fill');
+      const progressFill = document.getElementById('progress-fill');
+      const hero = document.getElementById('hero');
+
+      const frameCache = [];
+      let frameIndex = 0;
+      let drawingFrame = false;
+      let rafId = null;
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function setCanvasSize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFrame(frameCanvas) {
+        if (!frameCanvas) return;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        ctx.clearRect(0, 0, width, height);
+
+        const sourceAspect = frameCanvas.width / frameCanvas.height;
+        const targetAspect = width / height;
+        let drawWidth = width;
+        let drawHeight = height;
+
+        if (sourceAspect > targetAspect) {
+          drawHeight = width / sourceAspect;
+        } else {
+          drawWidth = height * sourceAspect;
+        }
+
+        const dx = (width - drawWidth) / 2;
+        const dy = (height - drawHeight) / 2;
+        ctx.drawImage(frameCanvas, dx, dy, drawWidth, drawHeight);
+      }
+
+      function renderFrameAtProgress(progress) {
+        if (!frameCache.length) return;
+        const targetIndex = clamp(Math.round(progress * (frameCache.length - 1)), 0, frameCache.length - 1);
+
+        if (targetIndex !== frameIndex) {
+          frameIndex = targetIndex;
+          drawFrame(frameCache[frameIndex]);
+        }
+      }
+
+      function scheduleFrameRender(progress) {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          renderFrameAtProgress(progress);
+        });
+      }
+
+      function updateLoadingProgress(percent) {
+        loadingBarFill.style.width = `${Math.round(percent * 100)}%`;
+      }
+
+      function finishLoading() {
+        gsap.to(loadingScreen, {
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            loadingScreen.style.display = 'none';
+          },
+        });
+      }
+
+      function waitForSeek(targetTime) {
+        return new Promise((resolve) => {
+          if (Math.abs(videoEl.currentTime - targetTime) < 0.001) {
+            resolve();
+            return;
+          }
+
+          const onSeeked = () => {
+            videoEl.removeEventListener('seeked', onSeeked);
+            resolve();
+          };
+
+          videoEl.addEventListener('seeked', onSeeked, { once: true });
+          videoEl.currentTime = targetTime;
+        });
+      }
+
+      async function extractFrames() {
+        const videoSrc = '/public/tea-story-final.mp4';
+        videoEl.src = videoSrc;
+        videoEl.muted = true;
+        videoEl.load();
+
+        await new Promise((resolve, reject) => {
+          videoEl.addEventListener('loadedmetadata', resolve, { once: true });
+          videoEl.addEventListener('error', reject, { once: true });
+        });
+
+        const frameCount = 120;
+        const duration = videoEl.duration || 8;
+        const frameStep = duration / Math.max(frameCount - 1, 1);
+
+        for (let i = 0; i < frameCount; i += 1) {
+          const targetTime = Math.min(i * frameStep, duration - 0.001);
+          await waitForSeek(targetTime);
+
+          const frameCanvas = document.createElement('canvas');
+          frameCanvas.width = videoEl.videoWidth || 1920;
+          frameCanvas.height = videoEl.videoHeight || 1080;
+          const frameCtx = frameCanvas.getContext('2d');
+          frameCtx.drawImage(videoEl, 0, 0, frameCanvas.width, frameCanvas.height);
+          frameCache.push(frameCanvas);
+          updateLoadingProgress((i + 1) / frameCount);
+        }
+
+        drawFrame(frameCache[0]);
+        finishLoading();
+      }
+
+      function initScrollAnimation() {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.create({
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          onUpdate: (self) => {
+            const progress = self.progress;
+            const fillProgress = clamp(progress, 0, 1);
+            progressFill.style.transform = `scaleY(${fillProgress})`;
+            scheduleFrameRender(fillProgress);
+          },
+        });
+
+        gsap.from('.hero-copy', {
+          opacity: 0,
+          y: 40,
+          duration: 1.2,
+          delay: 0.2,
+          ease: 'power3.out',
+        });
+
+        gsap.from('.story-card', {
+          opacity: 0,
+          y: 40,
+          duration: 1.1,
+          stagger: 0.2,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.story-grid',
+            start: 'top 80%',
+          },
+        });
+      }
+
+      window.addEventListener('load', () => {
+        setCanvasSize();
+        initScrollAnimation();
+        extractFrames().catch((error) => {
+          console.error(error);
+          updateLoadingProgress(1);
+          finishLoading();
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        setCanvasSize();
+        if (frameCache.length) {
+          drawFrame(frameCache[frameIndex]);
+        }
+      });
+    </script>
+  </body>
+</html>
